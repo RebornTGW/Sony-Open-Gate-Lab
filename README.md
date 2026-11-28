@@ -892,7 +892,9 @@ Fixes and hardware reports sent back to the projects this work builds on:
 
 | Project | Contribution | Status |
 |---|---|---|
+| [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [#1493](https://github.com/gphoto/libgphoto2/pull/1493) — `libusb1`: free the device list when no USB devices are found (memory leak, verified with LeakSanitizer) | PR open |
 | [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [#1492](https://github.com/gphoto/libgphoto2/pull/1492) — `ptp2`: F-Number widget no longer left without a value when the current value is not enumerated (ILCE-6700 without lens) | PR open |
+| [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [#1140 hardware report](https://github.com/gphoto/libgphoto2/issues/1140#issuecomment-7244064594) — empty ISO choices on ILCE-6700 (2.5.33) confirmed fixed on master | Comment |
 | [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [#1124 hardware report](https://github.com/gphoto/libgphoto2/issues/1124#issuecomment-7243741866) — leftover-buffer bug does not reproduce on ILCE-6700 FW 2.00 | Comment |
 | [`petabyt/fudge`](https://github.com/petabyt/fudge) | [#38](https://github.com/petabyt/fudge/pull/38) — `ndk`: pop local frame on missing string id in `jni_get_string` | PR open |
 

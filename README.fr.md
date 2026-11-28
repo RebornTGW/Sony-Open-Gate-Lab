@@ -869,7 +869,9 @@ Correctifs et retours matériels envoyés aux projets sur lesquels ce travail s'
 
 | Projet | Contribution | Statut |
 |---|---|---|
+| [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [#1493](https://github.com/gphoto/libgphoto2/pull/1493) — `libusb1` : libérer la liste des périphériques quand aucun périphérique USB n'est trouvé (fuite mémoire, vérifiée avec LeakSanitizer) | PR ouverte |
 | [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [#1492](https://github.com/gphoto/libgphoto2/pull/1492) — `ptp2` : le widget F-Number n'est plus laissé sans valeur quand la valeur courante n'est pas énumérée (ILCE-6700 sans objectif) | PR ouverte |
+| [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [Retour matériel #1140](https://github.com/gphoto/libgphoto2/issues/1140#issuecomment-7244064594) — choix ISO vides sur ILCE-6700 (2.5.33) confirmés corrigés sur master | Commentaire |
 | [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [Retour matériel #1124](https://github.com/gphoto/libgphoto2/issues/1124#issuecomment-7243741866) — le bug de tampon résiduel ne se reproduit pas sur ILCE-6700 FW 2.00 | Commentaire |
 | [`petabyt/fudge`](https://github.com/petabyt/fudge) | [#38](https://github.com/petabyt/fudge/pull/38) — `ndk` : libérer le local frame si l'id de chaîne manque dans `jni_get_string` | PR ouverte |
 
