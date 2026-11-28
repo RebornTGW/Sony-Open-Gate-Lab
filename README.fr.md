@@ -502,9 +502,10 @@ déclenchés** par cet outil.
 
 `probe_a6700.py` reste **strictement en lecture seule**. Pour des tests contrôlés qui
 **écrivent** réellement dans le boîtier, un script **séparé** `experiment_a6700.py`
-effectue des opérations **de session, non persistantes** (tout ce qu'il modifie vit
-en RAM et est effacé au redémarrage / retrait de batterie — rien n'est écrit en
-mémoire ni dans le firmware).
+effectue des écritures contrôlées : les changements de réglages se comportent comme
+un changement de menu et peuvent persister (à restaurer à la main), et les tests de
+déclenchement / d'enregistrement écrivent une photo ou un clip sur la carte. Rien ne
+touche au firmware.
 
 Il refuse de s'exécuter sans le drapeau explicite **`--confirm-session-write`**, et
 affiche le code de retour PTP de chaque opération.
@@ -527,7 +528,7 @@ python experiment_a6700.py --confirm-session-write --test-movie-rec --rec-second
 | `--test-movie-rec` | bascule `movie_rec_button` (0xD2C8) via `ControlDevice(0x9207)` pour démarrer, attend `--rec-seconds`, puis arrête — pour vérifier la résolution réelle du MP4 enregistré (ex. après `--test-aspect-3-2`). |
 
 > ⚠️ Ces écritures modifient l'**état de session en direct** (et `--test-burst-trigger`
-> **prend une photo**). Elles sont volatiles, mais à utiliser délibérément, sur votre
+> **prend une photo**). Elles peuvent persister : à utiliser délibérément, sur votre
 > propre matériel, sans contenu de carte important. Les valeurs S1/S2 et le payload
 > SDK sont best-effort et peuvent nécessiter un ajustement selon le boîtier. Voir
 > [`CONTRIBUTING.fr.md`](CONTRIBUTING.fr.md).

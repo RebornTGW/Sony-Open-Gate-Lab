@@ -30,7 +30,9 @@ ArcaneLantern GPL kit, referenced, never copied here) is:
 
 So the memory read/write is done by an on-camera helper, not by this PC. This MIT
 build ships NO such helper: a correct helper embeds Sony firmware-derived tables and
-the vetted builds are GPL. This file therefore provides the MIT-clean HOST side:
+the vetted builds are GPL. (target-helper/ holds a clean-room patch engine, but no
+loader and no firmware tables, so it is not a drop-in replacement for that helper.)
+This file therefore provides the MIT-clean HOST side:
 the read-only SCSI probe, the verified 2.00 address map and dimensions as plain
 facts, the ARM64 signature scanner, and the verify/patch/restore logic - all driven
 through a pluggable CameraMemory transport. Wire a transport (the service helper, or

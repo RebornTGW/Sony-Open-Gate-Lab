@@ -442,8 +442,9 @@ embedded). Only **read** codes are issued by `probe_a6700.py`; the `ControlDevic
 
 `probe_a6700.py` stays **strictly read-only**. For controlled tests that actually
 write to the camera, a **separate** script `experiment_a6700.py` performs
-**session-only, non-persistent** operations (everything it changes lives in RAM and
-is erased on reboot / battery removal — nothing is written to storage or firmware).
+controlled write operations: setting changes behave like a menu change and may
+persist (restore them by hand), and the trigger/record tests write a photo or clip
+to the card. Nothing touches firmware.
 
 It refuses to run without the explicit flag **`--confirm-session-write`**, and prints
 the PTP response code of every operation so you can see what the body accepted.
@@ -466,7 +467,7 @@ python experiment_a6700.py --confirm-session-write --test-movie-rec --rec-second
 | `--test-movie-rec` | toggles `movie_rec_button` (0xD2C8) via `ControlDevice(0x9207)` to start, waits `--rec-seconds`, then stops - so you can check the recorded MP4's real resolution (e.g. after `--test-aspect-3-2`). |
 
 > ⚠️ These writes change the camera's **live session state** (and `--test-burst-trigger`
-> **takes a picture**). They are volatile, but use them deliberately, on your own
+> **takes a picture**). They may persist, so use them deliberately, on your own
 > hardware, with no important card contents. The S1/S2 values and SDK payload are
 > best-effort and may need per-body adjustment. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
@@ -720,7 +721,9 @@ GPL kit — *referenced, never copied*) is: **Mass Storage** (`PID 0x0E76`) → 
 camera's RAM, leaving a result file on the RAM disk.
 
 > **This MIT build ships no on-camera helper** (a correct one embeds Sony
-> firmware-derived tables; the vetted builds are GPL). So `ram_opengate.py` provides
+> firmware-derived tables; the vetted builds are GPL). [`target-helper/`](target-helper/)
+> holds a clean-room patch engine, but no loader and no firmware tables, so it is not
+> a drop-in replacement for that helper. So `ram_opengate.py` provides
 > the MIT-clean **host side**: the verified 2.00 address map + dimensions, a read-only
 > SCSI probe, an ARM64 signature scanner, and the verify/patch/restore logic driven
 > through a pluggable `CameraMemory` transport. RAM read/write **refuses until a

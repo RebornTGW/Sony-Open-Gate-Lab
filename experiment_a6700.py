@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-experiment_a6700.py - CONTROLLED, SESSION-ONLY experiments for the Sony A6700.
+experiment_a6700.py - CONTROLLED write experiments for the Sony A6700.
 
-⚠️  THIS SCRIPT WRITES TO THE CAMERA (session-only, volatile).
+⚠️  THIS SCRIPT WRITES TO THE CAMERA.
     It is NOT the read-only probe. Use `probe_a6700.py` for diagnostics.
 
 Scope and safety
 ----------------
-This script performs ONLY non-persistent, session-scoped operations over USB.
-Everything it changes lives in the camera's RAM for the current USB session and
-is erased on reboot / battery removal. It writes NOTHING to persistent storage,
-settings files, or firmware.
+This script changes camera settings over PTP and can trigger the shutter or a
+movie recording. Setting changes (e.g. 0xD211, 0x5013) behave like a menu change
+and may persist: restore them by hand afterwards. --test-burst-trigger takes a
+picture and --test-movie-rec records a clip to the memory card. It never touches
+firmware.
 
 It must be run with the explicit flag `--confirm-session-write`; without it, the
 script refuses to do anything. Each experiment prints the PTP response code so you
@@ -108,7 +109,7 @@ def read_current(dev, code):
 
 
 def test_aspect_3_2(dev):
-    print("\n=== test-aspect-3-2 (session-only write) ===")
+    print("\n=== test-aspect-3-2 (camera write) ===")
     before = read_current(dev, PROP_ASPECT_RATIO)
     print(f"[before] aspect_ratio (0xD211) current = {before} "
           f"({'3:2' if before == 1 else '16:9' if before == 2 else '?'})")
@@ -135,7 +136,7 @@ def test_aspect_3_2(dev):
 
 
 def test_burst_trigger(dev, drive_value):
-    print("\n=== test-burst-trigger (session-only write) ===")
+    print("\n=== test-burst-trigger (camera write) ===")
     if drive_value is not None:
         print(f"[write ] SetExtDevicePropValue(0x5013 still_capture_mode) "
               f"<- {drive_value}")
@@ -163,7 +164,7 @@ def test_burst_trigger(dev, drive_value):
 
 
 def test_movie_rec(dev, seconds=2.0):
-    print("\n=== test-movie-rec (session-only write) ===")
+    print("\n=== test-movie-rec (camera write) ===")
     print(f"[ctrl  ] movie_rec_button (0xD2C8) START")
     rc, _ = dev.transaction(OP_SDIO_CONTROL_DEVICE, params=[CTRL_MOVIE_REC],
                             send_data=_u16(BTN_PRESS))
@@ -191,12 +192,12 @@ def test_movie_rec(dev, seconds=2.0):
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Controlled SESSION-ONLY experiments for the Sony A6700 "
-                    "(writes volatile, erased on reboot). NOT read-only."
+        description="Controlled write experiments for the Sony A6700 "
+                    "(writes camera settings; may persist). NOT read-only."
     )
     ap.add_argument("--confirm-session-write", action="store_true",
-                    help="REQUIRED. Acknowledge that this performs session-only "
-                         "writes to the camera.")
+                    help="REQUIRED. Acknowledge that this writes to the camera "
+                         "(settings may persist).")
     ap.add_argument("--pid", type=lambda x: int(x, 0), default=None,
                     help="Explicit USB PID (e.g. 0x0E78). Default: auto.")
     ap.add_argument("--sdk-handshake", action="store_true",
@@ -216,7 +217,7 @@ def main():
     args = ap.parse_args()
 
     if not args.confirm_session_write:
-        sys.exit("[REFUSED] This script performs session-only WRITES to the camera.\n"
+        sys.exit("[REFUSED] This script WRITES to the camera (settings may persist).\n"
                  "Re-run with --confirm-session-write to acknowledge, plus one of\n"
                  "--test-aspect-3-2 / --test-burst-trigger. For diagnostics only,\n"
                  "use the strictly read-only probe_a6700.py instead.")
@@ -230,7 +231,7 @@ def main():
     if args.sdk_handshake:
         allowed.add(OP_SDIO_SET_REMOTE_SDK_INFO)
 
-    print("=== experiment_a6700: SESSION-ONLY writes (volatile) ===")
+    print("=== experiment_a6700: camera writes (settings may persist) ===")
     dev = None
     try:
         dev = open_and_connect(args.pid, allowed, sdk_handshake=args.sdk_handshake)
@@ -250,7 +251,7 @@ def main():
             try:
                 dev.transaction(OP_CLOSE_SESSION)
                 print("\n[+] CloseSession(0x1003) -> session closed "
-                      "(all changes were session-only).")
+                      "(restore any changed settings by hand).")
             except PtpError:
                 pass
             dev.close()
