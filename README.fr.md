@@ -182,6 +182,23 @@ L'outil de référence actuel (`probe_a6700.py`) va plus loin : il est stricteme
 
 ---
 
+## 🚦 Statut des modules
+
+| Module | Statut | Ce qu'il touche | Risques & précautions |
+|---|---|---|---|
+| `probe_a6700.py`, `sdio_probe.py`, `cameras.py` | ✅ **Vérifié, lecture seule** | Requêtes PTP/SDIO uniquement | Aucun sur le boîtier ; le handshake SDK optionnel (`0x9214`) est une écriture de session |
+| `experiment_a6700.py` | ⚠️ Écritures de session | Réglages via PTP (ex. `0xD211`), déclencheur S1/S2 | Un réglage modifié persiste comme via le menu ; le remettre à la main ensuite |
+| `multi_exposure.py`, `monitor_hud.py` | ✅ Vérifié (capture / hors ligne) | Déclencheur + téléchargement ; écriture optionnelle du drive mode (`0x5013`, `multi_exposure.py`) ; fichiers hors ligne | Usure normale de prise de vue ; remettre le drive mode s'il a été changé |
+| `ram_opengate.py` | 🧪 **Expérimental, RAM** | RAM du boîtier via le mode service (lecture seule par défaut) | Refuse d'écrire tant qu'aucun transport `CameraMemory` n'est branché ; patch opt-in : vérif. stock → sauvegarde → écriture → relecture ; effacé à l'extinction |
+| `opengate_inject.py` + `profiles/` | 🧪 **Expérimental, RAM** | RAM du boîtier, profil complet en une session de mode service | Seul `profile_4k_24p_stable` est vérifié ; les autres n'ont jamais tourné. Une mauvaise étape peut faire redémarrer le boîtier (voir L19 dans [`RESEARCH.md`](RESEARCH.md)) |
+| `host-injector/` (Rust) + `target-helper/` (Zig/C) | 🧪 **Expérimental, RAM** | Même chaîne que `opengate_inject.py`, réécriture native | Ne remplace pas encore la voie Python ; mêmes règles vérif.-avant-écriture + rollback |
+
+> Les outils RAM nécessitent le **mode service** Sony et une batterie chargée ; gardez
+> l'extinction / le retrait de batterie comme retour arrière de dernier recours. Rien
+> dans ce dépôt n'écrit le firmware ni le stockage persistant.
+
+---
+
 ## 🔒 Périmètre de sécurité (sonde lecture seule)
 
 `probe_a6700.py` est **strictement en lecture seule** :
@@ -843,6 +860,18 @@ depuis un téléphone en **USB-C OTG** (Android + Termux + `pyusb`/PMCA-RE côt�
 L'étape du helper embarqué reste nécessaire — le kit ArcaneLantern fournit une APK
 Android qui l'exécute ; cet outil MIT couvre la sonde/vérif lecture seule sur le même
 téléphone.
+
+---
+
+## 🔗 Contributions amont
+
+Correctifs et retours matériels envoyés aux projets sur lesquels ce travail s'appuie :
+
+| Projet | Contribution | Statut |
+|---|---|---|
+| [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [#1492](https://github.com/gphoto/libgphoto2/pull/1492) — `ptp2` : le widget F-Number n'est plus laissé sans valeur quand la valeur courante n'est pas énumérée (ILCE-6700 sans objectif) | PR ouverte |
+| [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [Retour matériel #1124](https://github.com/gphoto/libgphoto2/issues/1124#issuecomment-7243741866) — le bug de tampon résiduel ne se reproduit pas sur ILCE-6700 FW 2.00 | Commentaire |
+| [`petabyt/fudge`](https://github.com/petabyt/fudge) | [#38](https://github.com/petabyt/fudge/pull/38) — `ndk` : libérer le local frame si l'id de chaîne manque dans `jni_get_string` | PR ouverte |
 
 ---
 

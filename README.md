@@ -129,6 +129,23 @@ The current reference tool (`probe_a6700.py`) goes one step further: it is stric
 
 ---
 
+## 🚦 Module status
+
+| Module | Status | What it touches | Risks & precautions |
+|---|---|---|---|
+| `probe_a6700.py`, `sdio_probe.py`, `cameras.py` | ✅ **Verified, read-only** | PTP/SDIO queries only | None on the camera; the optional SDK handshake (`0x9214`) is a session-only write |
+| `experiment_a6700.py` | ⚠️ Session-only writes | Camera settings over PTP (e.g. `0xD211`), shutter S1/S2 | Settings changes persist like a menu change; restore them by hand afterwards |
+| `multi_exposure.py`, `monitor_hud.py` | ✅ Verified (capture / offline) | Shutter + image download; optional drive-mode write (`0x5013`, `multi_exposure.py`); offline files | Normal shooting wear; reset the drive mode if you changed it |
+| `ram_opengate.py` | 🧪 **Experimental, RAM** | Camera RAM via service mode (read-only by default) | Refuses to write until a `CameraMemory` transport is wired; opt-in patch checks stock → backup → write → readback; gone on power-off |
+| `opengate_inject.py` + `profiles/` | 🧪 **Experimental, RAM** | Camera RAM, whole profile in one service-mode session | Only `profile_4k_24p_stable` is verified; others never run. Wrong steps can reboot the camera (see L19 in [`RESEARCH.md`](RESEARCH.md)) |
+| `host-injector/` (Rust) + `target-helper/` (Zig/C) | 🧪 **Experimental, RAM** | Same pipeline as `opengate_inject.py`, native rewrite | Not yet a replacement for the Python path; same verify-before-write + rollback rules |
+
+> RAM tools need Sony **service mode** and a charged battery; keep a power-off /
+> battery pull at hand as the last-resort revert. Nothing in this repo writes firmware
+> or persistent storage.
+
+---
+
 ## 🔒 Safety scope (read-only probe)
 
 `probe_a6700.py` is **strictly read-only**:
@@ -866,6 +883,18 @@ replacement there, and no non-A6700 body has an `M19` equivalent confirmed yet
 either. Share results on the [Discord](https://discord.gg/Zr72h6AFa5) or open a
 [GitHub Discussion](../../discussions) — see
 [Community & ideas](#-community--ideas) below.
+
+---
+
+## 🔗 Upstream contributions
+
+Fixes and hardware reports sent back to the projects this work builds on:
+
+| Project | Contribution | Status |
+|---|---|---|
+| [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [#1492](https://github.com/gphoto/libgphoto2/pull/1492) — `ptp2`: F-Number widget no longer left without a value when the current value is not enumerated (ILCE-6700 without lens) | PR open |
+| [`gphoto/libgphoto2`](https://github.com/gphoto/libgphoto2) | [#1124 hardware report](https://github.com/gphoto/libgphoto2/issues/1124#issuecomment-7243741866) — leftover-buffer bug does not reproduce on ILCE-6700 FW 2.00 | Comment |
+| [`petabyt/fudge`](https://github.com/petabyt/fudge) | [#38](https://github.com/petabyt/fudge/pull/38) — `ndk`: pop local frame on missing string id in `jni_get_string` | PR open |
 
 ---
 
