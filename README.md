@@ -46,6 +46,12 @@ Proven **live on real hardware** (firmware 2.00, PC Remote `PID 0x0E78`):
 
 ---
 
+> **Final result on FW 2.00:** all three paths are closed. `CAMSETxx.DAT` only
+> restores existing settings, PTP SDIO `0xD211` is ignored in video, and the
+> service-mode entry `StartSenser` is rejected with a USB STALL (`Pipe error`), so
+> the RAM path has no transport. `VENDOR_PROTOCOL_VERIFIED` stays `false`. See
+> [`RESEARCH.md` §6](RESEARCH.md#6-final-result-on-fw-200-all-three-paths-closed).
+
 ## 🚀 Quickstart (4 steps)
 
 1. **Install** — Python 3.9+, then `pip install -r requirements.txt`

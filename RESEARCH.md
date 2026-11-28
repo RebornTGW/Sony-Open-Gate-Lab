@@ -103,3 +103,16 @@ Full step/write tables: [`profiles/`](profiles/). Injector: [`opengate_inject.py
 - The **true 3:2 window (5952×3968 from row 94)** has never been run — first light needed.
 - **In-camera playback** of 3840×2560 needs the separate `playback_fix` (R19) module,
   which touches executable instructions (higher risk than geometry).
+
+---
+
+## 6. Final result on FW 2.00: all three paths closed
+
+| Path | Result on ILCE-6700 FW 2.00 |
+|---|---|
+| `CAMSETxx.DAT` (SD card) | Restores existing settings only; no 3:2 video entry ([`docs/BIONZ_XR_SD_CAMSET.md`](docs/BIONZ_XR_SD_CAMSET.md)) |
+| PTP SDIO `0xD211` (`054C:0E78`) | Accepted, then ignored in video; 16:9 is re-asserted ([`docs/BIONZ_XR_PTP_SDIO.md`](docs/BIONZ_XR_PTP_SDIO.md) §2.4) |
+| Senser service mode (`StartSenser`, `054C:0E76`) | The first vendor control transfer is rejected with a USB STALL (`Pipe error`); service mode `054C:0336` is never entered ([`proofs/hardware-tests/verify-only-2026-11-28.log`](proofs/hardware-tests/verify-only-2026-11-28.log)) |
+
+Without service mode the RAM tools have no transport, so no RAM was read or
+written. `VENDOR_PROTOCOL_VERIFIED` stays `false`.

@@ -1,0 +1,23 @@
+verify-only run — ILCE-6700, firmware 2.00 — 2026-11-28
+Command: opengate-rs profile_4k_24p_stable --verify-only --senser-config senser_blobs.json --allow-unverified-usb
+Read-only: no RAM write was requested (--confirm-ram-write not given).
+VENDOR_PROTOCOL_VERIFIED = false (unchanged).
+
+Attempt 1 — Windows host, camera in Mass Storage (054C:0E76)
+--- preflight ---
+  [ ?] video standard unknown: confirm NTSC (60 Hz) vs PAL (50 Hz) matches the frame rates you want.
+  [ ?] mode dial unknown: set it to MOVIE before the switch that loads the encoder (the STILL->MOVIE transition is where L19 rebooted the kernel).
+
+[ERROR] usb: no device 054C:0E76
+exit=1
+Note: Windows' mass-storage driver owns the device, so libusb cannot open it.
+Nothing was sent to the camera.
+
+Attempt 2 — WSL host via usbipd, camera in Mass Storage (054C:0E76)
+Device opened and probed; --allow-unverified-usb confirmed.
+[senser] sending StartSenser on the MSC handle...
+[ERROR] StartSenser: usb: vendor control-out: Pipe error
+Result: the camera STALLs the first vendor control transfer (StartSenser).
+Service mode (054C:0336) was never entered; no auth round, no RAM read or write.
+
+Conclusion: on ILCE-6700 FW 2.00 the Senser service-mode entry is rejected.

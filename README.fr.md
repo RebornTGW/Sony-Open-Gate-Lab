@@ -48,6 +48,12 @@ Prouvé **en direct sur boîtier réel** (firmware 2.00, PC Remote `PID 0x0E78`)
 
 ---
 
+> **Résultat final sur FW 2.00 :** les trois voies sont fermées. `CAMSETxx.DAT` ne fait
+> que restaurer des réglages existants, PTP SDIO `0xD211` est ignoré en vidéo, et
+> l'entrée en mode service `StartSenser` est rejetée par un STALL USB (`Pipe error`) :
+> la voie RAM n'a donc pas de transport. `VENDOR_PROTOCOL_VERIFIED` reste à `false`.
+> Voir [`RESEARCH.md` §6](RESEARCH.md#6-final-result-on-fw-200-all-three-paths-closed) (EN).
+
 ## 🚀 Démarrage rapide (4 étapes)
 
 1. **Installer** — Python 3.9+, puis `pip install -r requirements.txt`
