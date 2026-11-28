@@ -20,6 +20,20 @@ the root `.gitignore` and [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 (see the root `.gitignore`'s `proofs/` section) so a hardware-test session
 never bloats the repo with large binaries, by accident or otherwise.
 
+### Current files
+
+| File | Shows |
+|---|---|
+| `hardware-tests/monitor-hud-live-usb-open-gate-3x2.jpg` | Monitor HUD over live USB with `profile_4k_24p_stable`: 16:9 stock vs 3:2 Open Gate (3840×2560) guides (cropped to the HUD window) |
+| `hardware-tests/a6700-rear-lcd-slog3-4k24-pc-standby.jpg` | A6700 rear LCD in movie standby: S-Log3, 4K 24p, PC connection active |
+| `social/setup-a6700-usb-laptop-hud.jpg` | Test bench: A6700 over USB to a laptop running Monitor HUD (screen surroundings and desk papers blurred) |
+| `videos/monitor-hud-demo-colorbars.mov` | Monitor HUD `--demo` mode (color bars), audio removed; local only (unredacted terminal) |
+| `videos/ref-phone-multiple-exposure-modes.mov` | Reference for Live Ghosting / Multi-Exp.: a phone camera's multiple-exposure overlay modes (Add / Avg / Bright / Dark), audio removed; local only |
+
+Images are stripped of metadata. Both videos have had their audio track
+removed (video stream copied, not re-encoded). They stay local: the color-bars
+clip still shows an unredacted terminal, so it is not published.
+
 ---
 
 ## Verified technical context
